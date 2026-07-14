@@ -1,0 +1,36 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "aiops-platform.fullname" . }}-config
+  labels:
+    {{- include "aiops-platform.labels" . | nindent 4 }}
+data:
+  API_ENV: {{ .Values.platform.environment | quote }}
+  OPA_ENABLED: {{ .Values.opa.enabled | quote }}
+  NEO4J_ENABLED: {{ .Values.featureGates.knowledgeGraph | quote }}
+  {{- if .Values.postgres.enabled }}
+  DATABASE_URL: postgresql+asyncpg://{{ .Values.postgres.auth.username }}@$(POSTGRES_HOST):5432/{{ .Values.postgres.auth.database }}
+  POSTGRES_HOST: {{ include "aiops-platform.fullname" . }}-postgres
+  {{- else if .Values.postgres.external.enabled }}
+  DATABASE_URL: postgresql+asyncpg://{{ .Values.postgres.auth.username }}@{{ .Values.postgres.external.host }}:{{ .Values.postgres.external.port }}/{{ .Values.postgres.auth.database }}
+  {{- end }}
+  {{- if .Values.redis.enabled }}
+  REDIS_URL: redis://{{ include "aiops-platform.fullname" . }}-redis:6379/0
+  {{- else if .Values.redis.external.enabled }}
+  REDIS_URL: redis://{{ .Values.redis.external.host }}:6379/0
+  {{- end }}
+  {{- if .Values.neo4j.enabled }}
+  NEO4J_URI: bolt://{{ include "aiops-platform.fullname" . }}-neo4j:7687
+  NEO4J_USER: neo4j
+  {{- end }}
+  KEYCLOAK_URL: http://{{ include "aiops-platform.fullname" . }}-keycloak:8080
+  KEYCLOAK_REALM: {{ .Values.apiGateway.keycloakRealm | default "aiops" | quote }}
+  {{- range $key, $value := .Values.apiGateway.extraEnv }}
+  {{ $key }}: {{ $value | quote }}
+  {{- end }}
+  OPA_URL: http://{{ include "aiops-platform.fullname" . }}-opa:8181
+  {{- if .Values.vault.enabled }}
+  VAULT_ADDR: http://{{ include "aiops-platform.fullname" . }}-vault:8200
+  {{- else if .Values.vault.external.enabled }}
+  VAULT_ADDR: {{ .Values.vault.external.addr | quote }}
+  {{- end }}

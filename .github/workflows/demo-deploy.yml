@@ -1,0 +1,97 @@
+name: Demo Deploy
+
+on:
+  push:
+    tags:
+      - "demo-*"
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: "Image tag suffix (e.g. demo-abc123)"
+        required: false
+        default: ""
+
+# Gated environment — cannot deploy to production namespaces
+jobs:
+  build-and-deploy:
+    name: Build demo images and deploy to aiops-demo
+    runs-on: ubuntu-latest
+    environment: demo
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve image tag
+        id: tag
+        run: |
+          if [ -n "${{ github.event.inputs.image_tag }}" ]; then
+            echo "tag=${{ github.event.inputs.image_tag }}" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.ref_type }}" = "tag" ]; then
+            echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=demo-${GITHUB_SHA::12}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push API gateway (demo tag)
+        run: |
+          TAG="${{ steps.tag.outputs.tag }}"
+          IMAGE="ghcr.io/${{ github.repository_owner }}/aiops-api-gateway:${TAG}"
+          docker build -f services/api-gateway/Dockerfile -t "$IMAGE" .
+          docker push "$IMAGE"
+          echo "API_IMAGE=$IMAGE" >> "$GITHUB_ENV"
+
+      - name: Build and push web (demo tag)
+        run: |
+          TAG="${{ steps.tag.outputs.tag }}"
+          IMAGE="ghcr.io/${{ github.repository_owner }}/aiops-web:${TAG}"
+          docker build -f apps/web/Dockerfile \
+            --build-arg NEXT_PUBLIC_API_URL=https://demo.purplehornbill.com \
+            -t "$IMAGE" .
+          docker push "$IMAGE"
+          echo "WEB_IMAGE=$IMAGE" >> "$GITHUB_ENV"
+
+      - name: Install Helm
+        uses: azure/setup-helm@v4
+        with:
+          version: "v3.14.0"
+
+      - name: Deploy to aiops-demo namespace
+        env:
+          KUBECONFIG_DATA: ${{ secrets.DEMO_KUBECONFIG }}
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          if [ -z "$KUBECONFIG_DATA" ]; then
+            echo "::warning::DEMO_KUBECONFIG secret not set — skipping cluster deploy (images pushed only)"
+            exit 0
+          fi
+          mkdir -p ~/.kube
+          echo "$KUBECONFIG_DATA" | base64 -d > ~/.kube/config
+          helm upgrade --install aiops-demo ./infra/helm/aiops-platform \
+            --namespace aiops-demo --create-namespace \
+            -f infra/helm/aiops-platform/values.yaml \
+            -f infra/helm/aiops-platform/values-demo.yaml \
+            --set apiGateway.image.tag="${TAG}" \
+            --set web.image.tag="${TAG}" \
+            --wait --timeout 10m
+
+      - name: Verify demo isolation (no prod DEMO_MODE in base values)
+        run: |
+          grep -q 'DEMO_MODE' infra/helm/aiops-platform/values.yaml && exit 1 || true
+          echo "Production values.yaml has no DEMO_MODE — OK"
+
+      - name: Deployment summary
+        run: |
+          echo "## Demo deploy" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Tag: \`${{ steps.tag.outputs.tag }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- URL: https://demo.purplehornbill.com" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Namespace: \`aiops-demo\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- TLS: cert-manager + Cloudflare DNS" >> "$GITHUB_STEP_SUMMARY"

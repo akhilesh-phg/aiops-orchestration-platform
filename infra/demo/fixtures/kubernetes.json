@@ -1,0 +1,60 @@
+{
+  "capabilities": [
+    {
+      "name": "deployments",
+      "description": "Kubernetes deployment operations",
+      "actions": ["list_deployments", "rollout_restart", "get_pod"]
+    }
+  ],
+  "data": {
+    "list_deployments": {
+      "deployments": [
+        {
+          "name": "api-gateway",
+          "namespace": "staging",
+          "replicas": 3,
+          "ready": 2,
+          "template_hash": "abc123"
+        }
+      ]
+    },
+    "get_pod": {
+      "name": "api-gateway-7d4f9b",
+      "namespace": "staging",
+      "status": "Running",
+      "template_hash": "abc123"
+    }
+  },
+  "writes": {
+    "rollout_restart": {
+      "set": {
+        "overlays": {
+          "list_deployments": {
+            "deployments": [
+              {
+                "name": "api-gateway",
+                "namespace": "staging",
+                "replicas": 3,
+                "ready": 3,
+                "template_hash": "def456"
+              }
+            ]
+          },
+          "get_pod": {
+            "name": "api-gateway-9k2m1p",
+            "namespace": "staging",
+            "status": "Running",
+            "template_hash": "def456"
+          }
+        }
+      },
+      "result": {
+        "deployment": "api-gateway",
+        "namespace": "staging",
+        "message": "Rollout restart initiated",
+        "template_hash": "def456"
+      }
+    }
+  },
+  "state": { "health_status": "healthy" }
+}

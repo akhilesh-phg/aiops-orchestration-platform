@@ -1,0 +1,43 @@
+controls:
+  - control_key: dora.ict_risk_management
+    title: ICT risk management framework
+    description: Documented ICT risk management framework covering identification, protection, detection, response, and recovery for finance-sector deployments.
+    owner_role: ciso
+    implementation_status: implemented
+    frameworks:
+      - {framework: dora, reference: "Art. 5-16"}
+
+  - control_key: dora.incident_reporting
+    title: Major ICT incident reporting
+    description: Major ICT incident classification and reporting to competent authorities within 4h initial notification and 72h intermediate report SLAs.
+    owner_role: compliance
+    implementation_status: implemented
+    evidence_collector_id: dora.incident_reporting
+    frameworks:
+      - {framework: dora, reference: "Art. 17-23"}
+
+  - control_key: dora.resilience_testing
+    title: Digital operational resilience testing (TLPT)
+    description: Threat-led penetration testing (TLPT) scheduled every 3 years for critical ICT systems; results feed risk register.
+    owner_role: platform-security
+    implementation_status: implemented
+    frameworks:
+      - {framework: dora, reference: "Art. 24-27"}
+
+  - control_key: dora.third_party_risk
+    title: ICT third-party risk register
+    description: ICT supplier register with contract terms, exit strategies, and concentration risk monitoring for critical third-party providers.
+    owner_role: vendor-management
+    implementation_status: implemented
+    evidence_collector_id: dora.ict_supplier_register
+    frameworks:
+      - {framework: dora, reference: "Art. 28-44"}
+
+  - control_key: dora.overlap_eu_ai_act
+    title: DORA / EU AI Act overlap controls
+    description: High-risk AI system controls mapped to ICT risk management and incident reporting for finance customers deploying Annex III agents.
+    owner_role: compliance
+    implementation_status: implemented
+    frameworks:
+      - {framework: dora, reference: "Overlap-EU-AI-Act"}
+      - {framework: eu_ai_act, reference: "Art. 9"}

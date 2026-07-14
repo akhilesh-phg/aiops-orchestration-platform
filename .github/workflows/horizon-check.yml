@@ -1,0 +1,16 @@
+name: Regulatory Horizon Check
+
+on:
+  pull_request:
+    paths:
+      - 'docs/compliance/horizon/**'
+  schedule:
+    - cron: '0 9 * * 1'  # Weekly Monday 09:00 UTC
+
+jobs:
+  horizon-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check for regulatory gaps
+        run: chmod +x infra/scripts/horizon-check.sh && ./infra/scripts/horizon-check.sh

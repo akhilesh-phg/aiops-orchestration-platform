@@ -1,0 +1,28 @@
+{
+  "capabilities": [
+    {
+      "name": "monitors",
+      "description": "Datadog monitor operations",
+      "actions": ["list_monitors", "get_metrics"]
+    }
+  ],
+  "data": {
+    "list_monitors": {
+      "monitors": [
+        {
+          "id": 12345,
+          "name": "API latency p99",
+          "status": "Alert",
+          "message": "p99 latency above 500ms"
+        }
+      ]
+    },
+    "get_metrics": {
+      "metric": "trace.http.request.duration.p99",
+      "value": 620,
+      "unit": "ms"
+    }
+  },
+  "writes": {},
+  "state": { "health_status": "healthy" }
+}

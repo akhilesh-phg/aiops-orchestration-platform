@@ -1,0 +1,210 @@
+{
+  "realm": "aiops-demo",
+  "enabled": true,
+  "displayName": "Purplehornbill Demo",
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": true,
+  "editUsernameAllowed": false,
+  "bruteForceProtected": true,
+  "permanentLockout": false,
+  "maxFailureWaitSeconds": 60,
+  "minimumQuickLoginWaitSeconds": 60,
+  "waitIncrementSeconds": 60,
+  "quickLoginCheckMilliSeconds": 1000,
+  "maxDeltaTimeSeconds": 43200,
+  "failureFactor": 50,
+  "accessTokenLifespan": 900,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 36000,
+  "roles": {
+    "realm": [
+      {
+        "name": "super_admin",
+        "description": "Full platform access",
+        "composite": false
+      },
+      {
+        "name": "admin",
+        "description": "Administrative access with MFA required",
+        "composite": false
+      },
+      {
+        "name": "operator",
+        "description": "Execute agents and approve actions",
+        "composite": false
+      },
+      {
+        "name": "viewer",
+        "description": "Read-only dashboard access",
+        "composite": false
+      },
+      {
+        "name": "demo_engineer",
+        "description": "Demo control panel access (demo realm only)",
+        "composite": false
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "aiops-web",
+      "name": "AIOps Web Dashboard (Demo)",
+      "enabled": true,
+      "publicClient": false,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "protocol": "openid-connect",
+      "redirectUris": [
+        "http://localhost:3100/*",
+        "http://localhost:3000/*",
+        "https://demo.purplehornbill.com/*"
+      ],
+      "webOrigins": [
+        "http://localhost:3100",
+        "http://localhost:3000",
+        "https://demo.purplehornbill.com"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "secret": "aiops-web-demo-secret"
+    },
+    {
+      "clientId": "aiops-api",
+      "name": "AIOps API Gateway (Demo)",
+      "enabled": true,
+      "publicClient": false,
+      "bearerOnly": false,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": true,
+      "protocol": "openid-connect",
+      "secret": "aiops-api-demo-secret",
+      "attributes": {
+        "oauth2.token.exchange": "true"
+      }
+    }
+  ],
+  "authenticationFlows": [
+    {
+      "alias": "browser-with-mfa",
+      "description": "Browser flow with MFA for admin roles",
+      "providerId": "basic-flow",
+      "topLevel": true,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "auth-cookie",
+          "requirement": "ALTERNATIVE",
+          "priority": 10
+        },
+        {
+          "authenticator": "auth-username-password-form",
+          "requirement": "REQUIRED",
+          "priority": 30
+        },
+        {
+          "authenticator": "auth-otp-form",
+          "requirement": "CONDITIONAL",
+          "priority": 40
+        }
+      ]
+    }
+  ],
+  "requiredActions": [
+    {
+      "alias": "CONFIGURE_TOTP",
+      "name": "Configure OTP",
+      "providerId": "CONFIGURE_TOTP",
+      "enabled": true,
+      "defaultAction": false,
+      "priority": 10
+    }
+  ],
+  "users": [
+    {
+      "username": "superadmin",
+      "email": "superadmin@demo",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Super",
+      "lastName": "Admin",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "SuperAdminDemo!",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["super_admin", "demo_engineer"],
+      "requiredActions": []
+    },
+    {
+      "username": "admin",
+      "email": "admin@demo",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Demo",
+      "lastName": "Admin",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "AdminDemo!",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["admin", "demo_engineer"],
+      "requiredActions": []
+    },
+    {
+      "username": "operator",
+      "email": "operator@demo",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Demo",
+      "lastName": "Operator",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "OperatorDemo!",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["operator"],
+      "requiredActions": []
+    },
+    {
+      "username": "viewer",
+      "email": "viewer@demo",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Demo",
+      "lastName": "Viewer",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "ViewerDemo!",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["viewer"],
+      "requiredActions": []
+    }
+  ],
+  "browserFlow": "browser-with-mfa",
+  "otpPolicyType": "totp",
+  "otpPolicyAlgorithm": "HmacSHA1",
+  "otpPolicyDigits": 6,
+  "otpPolicyPeriod": 30,
+  "otpPolicyCodeReusable": false,
+  "eventsEnabled": true,
+  "eventsExpiration": 604800,
+  "adminEventsEnabled": true,
+  "attributes": {
+    "amlSanctionsWebhookUrl": "http://api-gateway:8000/api/v1/aml/keycloak/user-created"
+  }
+}

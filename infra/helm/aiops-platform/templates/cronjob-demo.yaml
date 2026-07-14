@@ -1,0 +1,79 @@
+{{- if and .Values.demo.enabled .Values.demo.cronJobs }}
+{{- $fullname := include "aiops-platform.fullname" . }}
+{{- $image := include "aiops-platform.image" .Values.apiGateway.image }}
+{{- if .Values.demo.cronJobs.tenantGc.enabled }}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ $fullname }}-tenant-gc
+  labels:
+    {{- include "aiops-platform.labels" . | nindent 4 }}
+    app.kubernetes.io/component: demo-cron
+spec:
+  schedule: {{ .Values.demo.cronJobs.tenantGc.schedule | quote }}
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            {{- include "aiops-platform.selectorLabels" . | nindent 12 }}
+            app.kubernetes.io/component: demo-cron
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: tenant-gc
+              image: {{ $image }}
+              imagePullPolicy: {{ .Values.apiGateway.image.pullPolicy }}
+              command:
+                - python
+                - /app/scripts/demo/tenant_gc.py
+              envFrom:
+                - configMapRef:
+                    name: {{ $fullname }}-config
+                - secretRef:
+                    name: {{ $fullname }}-secrets
+              env:
+                - name: DEMO_TENANT_IDLE_HOURS
+                  value: {{ .Values.demo.cronJobs.tenantGc.idleHours | default 4 | quote }}
+{{- end }}
+{{- if .Values.demo.cronJobs.nightlyReseed.enabled }}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ $fullname }}-nightly-reseed
+  labels:
+    {{- include "aiops-platform.labels" . | nindent 4 }}
+    app.kubernetes.io/component: demo-cron
+spec:
+  schedule: {{ .Values.demo.cronJobs.nightlyReseed.schedule | quote }}
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            {{- include "aiops-platform.selectorLabels" . | nindent 12 }}
+            app.kubernetes.io/component: demo-cron
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: nightly-reseed
+              image: {{ $image }}
+              imagePullPolicy: {{ .Values.apiGateway.image.pullPolicy }}
+              command:
+                - python
+                - /app/scripts/demo/seed_demo.py
+              envFrom:
+                - configMapRef:
+                    name: {{ $fullname }}-config
+                - secretRef:
+                    name: {{ $fullname }}-secrets
+{{- end }}
+{{- end }}

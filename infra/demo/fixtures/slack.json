@@ -1,0 +1,27 @@
+{
+  "capabilities": [
+    {
+      "name": "messaging",
+      "description": "Slack notifications",
+      "actions": ["post_message", "list_channels"]
+    }
+  ],
+  "data": {
+    "list_channels": {
+      "channels": [
+        { "id": "C-DEMO", "name": "incidents", "is_private": false }
+      ]
+    }
+  },
+  "writes": {
+    "post_message": {
+      "set": {},
+      "result": {
+        "channel": "incidents",
+        "ts": "demo-ts-001",
+        "message": "Approval notification sent to #incidents"
+      }
+    }
+  },
+  "state": { "health_status": "healthy" }
+}

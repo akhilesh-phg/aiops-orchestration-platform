@@ -1,0 +1,49 @@
+{
+  "capabilities": [
+    {
+      "name": "scanning",
+      "description": "Container vulnerability scanning",
+      "actions": ["scan_image", "list_vulnerabilities"]
+    }
+  ],
+  "data": {
+    "list_vulnerabilities": {
+      "vulnerabilities": [
+        {
+          "cve_id": "CVE-2024-1234",
+          "severity": "CRITICAL",
+          "package": "openssl",
+          "fixed_version": "3.0.14"
+        }
+      ]
+    },
+    "scan_image": {
+      "image": "ghcr.io/acme/api-gateway:latest",
+      "critical": 1,
+      "high": 3,
+      "medium": 12
+    }
+  },
+  "writes": {
+    "remediate": {
+      "set": {
+        "overlays": {
+          "list_vulnerabilities": {
+            "vulnerabilities": []
+          },
+          "scan_image": {
+            "image": "ghcr.io/acme/api-gateway:latest",
+            "critical": 0,
+            "high": 0,
+            "medium": 2
+          }
+        }
+      },
+      "result": {
+        "remediated": true,
+        "message": "Base image updated; critical vulnerabilities resolved"
+      }
+    }
+  },
+  "state": { "health_status": "healthy" }
+}

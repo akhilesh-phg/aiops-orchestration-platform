@@ -1,0 +1,2 @@
+*
+# Demo infra is excluded from production Helm chart packaging

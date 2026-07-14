@@ -1,0 +1,19 @@
+name: QMS Documentation Check
+
+on:
+  pull_request:
+    paths:
+      - 'docs/compliance/qms/**'
+      - 'infra/scripts/qms-check.sh'
+  push:
+    branches: [main]
+    paths:
+      - 'docs/compliance/qms/**'
+
+jobs:
+  qms-staleness:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check QMS docs are current
+        run: chmod +x infra/scripts/qms-check.sh && ./infra/scripts/qms-check.sh

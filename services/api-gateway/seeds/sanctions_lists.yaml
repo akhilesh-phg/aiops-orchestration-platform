@@ -1,0 +1,30 @@
+lists:
+  OFAC_SDN:
+    - name: OSAMA BIN LADEN
+      entity_type: individual
+    - name: AL-QAIDA
+      entity_type: organization
+    - name: HEZBOLLAH
+      entity_type: organization
+  EU_CONSOLIDATED:
+    - name: VLADIMIR PUTIN
+      entity_type: individual
+    - name: SERGEI LAVROV
+      entity_type: individual
+  UN_SANCTIONS:
+    - name: TALIBAN
+      entity_type: organization
+    - name: ISIL
+      entity_type: organization
+  UK_HMT:
+    - name: ALEXEI NAVALNY
+      entity_type: individual
+    - name: YEVGENY PRIGOZHIN
+      entity_type: individual
+  PEP:
+    - name: JANE PEP OFFICIAL
+      entity_type: individual
+      role: minister
+    - name: JOHN FOREIGN MINISTER
+      entity_type: individual
+      role: foreign_minister

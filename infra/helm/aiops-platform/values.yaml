@@ -1,0 +1,154 @@
+# Default values for aiops-platform.
+# Override with values-onprem.yaml or values-aws.yaml for deployment profiles.
+
+global:
+  imageRegistry: ""
+  imagePullSecrets: []
+  storageClass: ""
+
+platform:
+  nameOverride: ""
+  fullnameOverride: aiops-platform
+  environment: production
+
+ingress:
+  enabled: true
+  className: nginx
+  host: aiops.example.com
+  tls:
+    enabled: true
+    secretName: aiops-tls
+
+apiGateway:
+  enabled: true
+  keycloakRealm: aiops
+  extraEnv: {}
+  replicaCount: 2
+  image:
+    repository: aiops/api-gateway
+    tag: "0.1.0"
+    pullPolicy: IfNotPresent
+  resources:
+    requests:
+      cpu: 500m
+      memory: 512Mi
+    limits:
+      cpu: "2"
+      memory: 2Gi
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
+
+web:
+  enabled: true
+  extraEnv: {}
+  replicaCount: 2
+  image:
+    repository: aiops/web
+    tag: "0.1.0"
+    pullPolicy: IfNotPresent
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+postgres:
+  enabled: true
+  image:
+    repository: postgres
+    tag: "16-alpine"
+  auth:
+    username: aiops
+    password: ""  # set via --set or external secret
+    database: aiops
+  persistence:
+    enabled: true
+    size: 20Gi
+
+redis:
+  enabled: true
+  image:
+    repository: redis
+    tag: "7-alpine"
+  persistence:
+    enabled: true
+    size: 2Gi
+
+neo4j:
+  enabled: true
+  image:
+    repository: neo4j
+    tag: "5-community"
+  auth:
+    password: ""  # set via secret
+  persistence:
+    enabled: true
+    size: 5Gi
+
+qdrant:
+  enabled: true
+  image:
+    repository: qdrant/qdrant
+    tag: "v1.12.5"
+  persistence:
+    enabled: true
+    size: 2Gi
+
+vault:
+  enabled: true
+  mode: dev  # production: ha
+  image:
+    repository: hashicorp/vault
+    tag: "1.17"
+
+keycloak:
+  enabled: true
+  image:
+    repository: quay.io/keycloak/keycloak
+    tag: "24.0"
+  adminPassword: ""  # set via secret
+
+opa:
+  enabled: true
+  image:
+    repository: aiops/opa
+    tag: "0.1.0"
+
+featureGates:
+  knowledgeGraph: true
+  reporting: true
+  llmObserver: true
+  complianceDashboard: true
+  ssoSaml: false
+  customTheming: false
+  moduleMarketplace: false
+
+networkPolicy:
+  enabled: true
+  defaultDeny: true
+
+falco:
+  enabled: false
+  customRules: policies/falco/aiops-rules.yaml
+
+fips:
+  enabled: false
+
+monitoring:
+  enabled: false
+
+demo:
+  enabled: false
+  cronJobs:
+    tenantGc:
+      enabled: false
+      schedule: "*/30 * * * *"
+      idleHours: 4
+    nightlyReseed:
+      enabled: false
+      schedule: "0 2 * * *"

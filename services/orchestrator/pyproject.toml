@@ -1,0 +1,20 @@
+[project]
+name = "aiops-orchestrator"
+version = "0.1.0"
+description = "AIOps Platform agent runtime engine (LangGraph)"
+requires-python = ">=3.12"
+dependencies = [
+    "aiops-shared",
+    "langgraph>=0.2.0",
+    "pydantic>=2.10.0",
+]
+
+[tool.uv.sources]
+aiops-shared = { workspace = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/aiops_orchestrator"]

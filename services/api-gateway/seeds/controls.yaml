@@ -1,0 +1,467 @@
+# Unified control library — maps to SOC2, ISO27001, GDPR, HIPAA, SOX, PCI, NIST, EU AI Act
+controls:
+  - control_key: encryption.at_rest.postgres
+    title: Encryption at rest for PostgreSQL
+    description: All customer data in Postgres encrypted using AES-256 via storage-level encryption.
+    owner_role: platform-security
+    implementation_status: implemented
+    evidence_collector_id: vault.transit_key_rotated
+    frameworks:
+      - {framework: soc2, reference: "CC6.7"}
+      - {framework: iso27001, reference: "A.8.24"}
+      - {framework: gdpr, reference: "Art. 32"}
+      - {framework: hipaa, reference: "164.312(a)(2)(iv)"}
+      - {framework: pci_dss, reference: "3.5"}
+      - {framework: nist_800_53, reference: "SC-28"}
+      - {framework: eu_ai_act, reference: "Art. 15"}
+
+  - control_key: encryption.in_transit.tls
+    title: TLS 1.3 for all service communication
+    description: mTLS between services via Istio; TLS 1.3 at ingress.
+    owner_role: platform-security
+    implementation_status: implemented
+    evidence_collector_id: tls.cert_valid
+    frameworks:
+      - {framework: soc2, reference: "CC6.7"}
+      - {framework: iso27001, reference: "A.8.24"}
+      - {framework: gdpr, reference: "Art. 32"}
+      - {framework: hipaa, reference: "164.312(e)(1)"}
+      - {framework: pci_dss, reference: "4.1"}
+      - {framework: nist_800_53, reference: "SC-8"}
+      - {framework: eu_ai_act, reference: "Art. 15"}
+
+  - control_key: audit.append_only
+    title: Append-only audit log with hash chain
+    description: Audit events are append-only with SHA-256 hash chaining for tamper evidence.
+    owner_role: platform-security
+    implementation_status: automated
+    evidence_collector_id: audit.append_only
+    frameworks:
+      - {framework: soc2, reference: "CC7.2"}
+      - {framework: iso27001, reference: "A.12.4"}
+      - {framework: gdpr, reference: "Art. 30"}
+      - {framework: sox, reference: "ITGC-Logging"}
+      - {framework: eu_ai_act, reference: "Art. 12"}
+
+  - control_key: rbac.least_privilege
+    title: Role-based access control with least privilege
+    description: Keycloak RBAC with OPA policy enforcement on every API endpoint.
+    owner_role: platform-security
+    implementation_status: implemented
+    frameworks:
+      - {framework: soc2, reference: "CC6.1"}
+      - {framework: iso27001, reference: "A.5.15"}
+      - {framework: gdpr, reference: "Art. 32"}
+      - {framework: hipaa, reference: "164.312(a)(1)"}
+      - {framework: sox, reference: "ITGC-Access"}
+
+  - control_key: mfa.admin_required
+    title: MFA required for administrative accounts
+    description: Keycloak enforces TOTP MFA for admin and super_admin roles.
+    owner_role: platform-security
+    implementation_status: implemented
+    evidence_collector_id: keycloak.mfa_required_for_admins
+    frameworks:
+      - {framework: soc2, reference: "CC6.1"}
+      - {framework: iso27001, reference: "A.8.5"}
+      - {framework: pci_dss, reference: "8.4"}
+      - {framework: nist_800_53, reference: "IA-2(1)"}
+
+  - control_key: change.management.cab
+    title: Change management with CAB approval
+    description: Formal change tickets with CAB approval for high-risk production changes.
+    owner_role: platform-ops
+    implementation_status: implemented
+    frameworks:
+      - {framework: soc2, reference: "CC8.1"}
+      - {framework: iso27001, reference: "A.8.32"}
+      - {framework: sox, reference: "ITGC-Change"}
+
+  - control_key: vendor.subprocessor_inventory
+    title: Sub-processor inventory and lifecycle
+    description: All LLM providers and cloud vendors inventoried with DPA/BAA tracking.
+    owner_role: compliance
+    implementation_status: implemented
+    frameworks:
+      - {framework: soc2, reference: "CC9.2"}
+      - {framework: gdpr, reference: "Art. 28"}
+      - {framework: iso27001, reference: "A.5.19"}
+      - {framework: hipaa, reference: "BAA"}
+
+  - control_key: retention.policy_engine
+    title: Per-data-class retention policy engine
+    description: Declarative retention schedules with scheduled purge and legal-hold exceptions.
+    owner_role: compliance
+    implementation_status: implemented
+    frameworks:
+      - {framework: gdpr, reference: "Art. 5(1)(e)"}
+      - {framework: hipaa, reference: "164.530(j)"}
+      - {framework: sox, reference: "Records-Retention"}
+      - {framework: aml_kyc, reference: "5-year-retention"}
+
+  - control_key: gdpr.art22.automated_decisions
+    title: GDPR Article 22 automated decision safeguards
+    description: Opt-out, human review on request, and per-decision explanation API.
+    owner_role: compliance
+    implementation_status: implemented
+    frameworks:
+      - {framework: gdpr, reference: "Art. 22"}
+      - {framework: eu_ai_act, reference: "Art. 14"}
+
+  - control_key: gdpr.dsr.all_rights
+    title: Full GDPR data subject rights workflow
+    description: Access, erasure, portability, rectification, restriction, and objection.
+    owner_role: compliance
+    implementation_status: implemented
+    frameworks:
+      - {framework: gdpr, reference: "Art. 15-21"}
+
+  - control_key: gdpr.cross_border.transfers
+    title: Cross-border transfer mechanisms
+    description: SCCs, TIAs, and adequacy-decision routing for international data transfers.
+    owner_role: compliance
+    implementation_status: implemented
+    frameworks:
+      - {framework: gdpr, reference: "Art. 44-50"}
+
+  - control_key: gdpr.special_category
+    title: Special category data handling
+    description: Extra encryption and explicit consent for Art. 9 data categories.
+    owner_role: compliance
+    implementation_status: implemented
+    frameworks:
+      - {framework: gdpr, reference: "Art. 9"}
+
+  - control_key: gdpr.dpia.triggers
+    title: Automated DPIA triggering
+    description: EDPB criteria evaluation auto-creates DPIA cases when thresholds met.
+    owner_role: compliance
+    implementation_status: implemented
+    frameworks:
+      - {framework: gdpr, reference: "Art. 35"}
+
+  - control_key: gdpr.dpo.workflow
+    title: Data Protection Officer workflow
+    description: DPO role, inbox, and sign-off on DPIAs and FRIAs.
+    owner_role: compliance
+    implementation_status: implemented
+    frameworks:
+      - {framework: gdpr, reference: "Art. 37-39"}
+
+  - control_key: eu_ai_act.post_market_monitoring
+    title: Post-market monitoring pipeline
+    description: Continuous drift detection and accuracy regression alerts feeding risk register.
+    owner_role: compliance
+    implementation_status: implemented
+    frameworks:
+      - {framework: eu_ai_act, reference: "Art. 72"}
+
+  - control_key: eu_ai_act.serious_incident_reporting
+    title: Serious incident reporting workflow
+    description: Detect, classify, draft notification, track delivery to AI Office and authority.
+    owner_role: compliance
+    implementation_status: implemented
+    frameworks:
+      - {framework: eu_ai_act, reference: "Art. 73"}
+
+  - control_key: eu_ai_act.qms
+    title: Quality Management System documentation
+    description: QMS documentation set with CI staleness gate.
+    owner_role: compliance
+    implementation_status: implemented
+    frameworks:
+      - {framework: eu_ai_act, reference: "Art. 17"}
+
+  - control_key: eu_ai_act.conformity_assessment
+    title: Internal conformity assessment package
+    description: Annex VI templates, evidence catalogue, declaration of conformity, CE metadata.
+    owner_role: compliance
+    implementation_status: implemented
+    frameworks:
+      - {framework: eu_ai_act, reference: "Annex VI"}
+
+  - control_key: risk.register.iso31000
+    title: ISO 31000-aligned risk register
+    description: Consolidated risk register for agents, assets, and vendors across frameworks.
+    owner_role: compliance
+    implementation_status: implemented
+    frameworks:
+      - {framework: iso27001, reference: "Clause 6.1"}
+      - {framework: soc2, reference: "CC3.2"}
+      - {framework: eu_ai_act, reference: "Art. 9"}
+      - {framework: sox, reference: "Risk-Assessment"}
+
+  - control_key: training.compliance_tracking
+    title: Compliance training tracking
+    description: Security awareness, privacy, AML, anti-bribery with recertification scheduler.
+    owner_role: hr-compliance
+    implementation_status: implemented
+    frameworks:
+      - {framework: soc2, reference: "CC1.4"}
+      - {framework: iso27001, reference: "A.6.3"}
+      - {framework: hipaa, reference: "164.308(a)(5)"}
+      - {framework: eu_ai_act, reference: "Art. 4"}
+
+  - control_key: internal.audit.programme
+    title: Internal audit programme
+    description: Audit schedule, findings register, and corrective action plans.
+    owner_role: compliance
+    implementation_status: implemented
+    frameworks:
+      - {framework: iso27001, reference: "A.9.2"}
+      - {framework: soc2, reference: "CC4.1"}
+
+  - control_key: whistleblower.channel
+    title: Whistleblower reporting channel
+    description: Anonymous intake per EU Whistleblowing Directive and SOX 806.
+    owner_role: compliance
+    implementation_status: implemented
+    frameworks:
+      - {framework: sox, reference: "806"}
+      - {framework: gdpr, reference: "Art. 88"}
+
+  - control_key: data.residency.enforcement
+    title: Data residency enforcement at storage layer
+    description: Row-level residency tags, regional bucket pinning, egress NetworkPolicy.
+    owner_role: platform-security
+    implementation_status: implemented
+    frameworks:
+      - {framework: gdpr, reference: "Art. 44-50"}
+      - {framework: iso27001, reference: "A.5.23"}
+
+  - control_key: dr.backup_restore
+    title: DR/BCP automated test scheduler
+    description: Quarterly backup-restore drills with RTO/RPO measurement.
+    owner_role: platform-ops
+    implementation_status: implemented
+    evidence_collector_id: dr.backup_restore
+    frameworks:
+      - {framework: soc2, reference: "A1.2"}
+      - {framework: iso27001, reference: "A.5.30"}
+      - {framework: hipaa, reference: "164.308(a)(7)"}
+
+  - control_key: legal.hold.ediscovery
+    title: Legal hold and e-discovery workflow
+    description: Hold custodians, suspend retention purge, EDRM export bundles.
+    owner_role: legal
+    implementation_status: implemented
+    frameworks:
+      - {framework: sox, reference: "Litigation-Hold"}
+      - {framework: gdpr, reference: "Art. 18"}
+
+  - control_key: network.default_deny
+    title: Default-deny network policies
+    description: Kubernetes NetworkPolicy default-deny with explicit egress allowlists.
+    owner_role: platform-security
+    implementation_status: implemented
+    frameworks:
+      - {framework: soc2, reference: "CC6.6"}
+      - {framework: iso27001, reference: "A.8.20"}
+      - {framework: pci_dss, reference: "1.2"}
+      - {framework: nist_800_53, reference: "SC-7"}
+
+  - control_key: secrets.vault_transit
+    title: Secrets management via HashiCorp Vault
+    description: All secrets stored in Vault with transit encryption for sensitive fields.
+    owner_role: platform-security
+    implementation_status: implemented
+    evidence_collector_id: vault.transit_key_rotated
+    frameworks:
+      - {framework: soc2, reference: "CC6.1"}
+      - {framework: iso27001, reference: "A.8.9"}
+      - {framework: pci_dss, reference: "3.6"}
+
+  - control_key: vulnerability.scanning
+    title: Continuous vulnerability scanning
+    description: Trivy container scans and Semgrep SAST in CI pipeline.
+    owner_role: platform-security
+    implementation_status: automated
+    frameworks:
+      - {framework: soc2, reference: "CC7.1"}
+      - {framework: iso27001, reference: "A.8.8"}
+      - {framework: pci_dss, reference: "6.3"}
+      - {framework: nist_800_53, reference: "RA-5"}
+
+  - control_key: eu_ai_act.human_oversight
+    title: Human oversight and kill switch
+    description: Advisory/Supervised/Autonomous modes with per-agent kill switch primitive.
+    owner_role: compliance
+    implementation_status: implemented
+    frameworks:
+      - {framework: eu_ai_act, reference: "Art. 14"}
+
+  - control_key: eu_ai_act.transparency
+    title: Transparency to natural persons
+    description: Article 50 AI disclosure on first interaction in Slack and dashboard.
+    owner_role: compliance
+    implementation_status: implemented
+    frameworks:
+      - {framework: eu_ai_act, reference: "Art. 50"}
+
+  - control_key: eu_ai_act.prohibited_practices
+    title: Prohibited AI practices enforcement
+    description: OPA policies block Article 5 prohibited use cases before agent execution.
+    owner_role: compliance
+    implementation_status: automated
+    frameworks:
+      - {framework: eu_ai_act, reference: "Art. 5"}
+
+  - control_key: gdpr.consent.withdrawal
+    title: Consent withdrawal UI and API
+    description: Subject self-service consent withdrawal propagating to agent state.
+    owner_role: compliance
+    implementation_status: implemented
+    frameworks:
+      - {framework: gdpr, reference: "Art. 7(3)"}
+
+  - control_key: control.testing.automated
+    title: Automated control testing harness
+    description: Scheduled pytest-style control tests with pass/fail evidence recording.
+    owner_role: compliance
+    implementation_status: automated
+    evidence_collector_id: audit.hash_chain_intact
+    frameworks:
+      - {framework: soc2, reference: "CC4.1"}
+      - {framework: iso27001, reference: "A.5.36"}
+
+  - control_key: backup.verification
+    title: Backup verification and restore testing
+    description: Automated backup integrity checks and quarterly restore drills.
+    owner_role: platform-ops
+    implementation_status: implemented
+    evidence_collector_id: backups.last_restore_test_recent
+    frameworks:
+      - {framework: soc2, reference: "A1.2"}
+      - {framework: iso27001, reference: "A.8.13"}
+      - {framework: hipaa, reference: "164.308(a)(7)(ii)(A)"}
+
+  - control_key: access.review.quarterly
+    title: Quarterly access reviews
+    description: RBAC role assignment reviews with certification campaigns.
+    owner_role: platform-security
+    implementation_status: implemented
+    frameworks:
+      - {framework: soc2, reference: "CC6.2"}
+      - {framework: sox, reference: "ITGC-Access-Review"}
+
+  - control_key: incident.response
+    title: Incident response procedures
+    description: Documented IR playbooks with severity classification and escalation.
+    owner_role: platform-security
+    implementation_status: implemented
+    frameworks:
+      - {framework: soc2, reference: "CC7.4"}
+      - {framework: iso27001, reference: "A.5.24"}
+      - {framework: nist_800_53, reference: "IR-4"}
+
+  - control_key: logging.centralized
+    title: Centralized structured logging
+    description: JSON structured logs with PII sanitization via Presidio patterns.
+    owner_role: platform-security
+    implementation_status: implemented
+    frameworks:
+      - {framework: soc2, reference: "CC7.2"}
+      - {framework: iso27001, reference: "A.8.15"}
+      - {framework: hipaa, reference: "164.312(b)"}
+
+  - control_key: pii.detection.masking
+    title: PII detection and masking
+    description: Presidio-based PII detection in prompts, logs, and exports.
+    owner_role: compliance
+    implementation_status: implemented
+    frameworks:
+      - {framework: gdpr, reference: "Art. 25"}
+      - {framework: hipaa, reference: "164.514"}
+      - {framework: pci_dss, reference: "3.4"}
+
+  - control_key: agent.confidence.scoring
+    title: Agent confidence scoring and thresholds
+    description: Confidence scores gate autonomous execution and trigger human review.
+    owner_role: platform-ops
+    implementation_status: implemented
+    frameworks:
+      - {framework: eu_ai_act, reference: "Art. 15"}
+      - {framework: soc2, reference: "PI1.3"}
+
+  - control_key: data.lineage.rag
+    title: RAG dataset lineage tracking
+    description: Source, quality, representativeness, and bias metrics for training/RAG data.
+    owner_role: compliance
+    implementation_status: implemented
+    frameworks:
+      - {framework: eu_ai_act, reference: "Art. 10"}
+
+  - control_key: gpai.passport
+    title: GPAI model passport propagation
+    description: Provider documentation captured per LLM invocation for value chain compliance.
+    owner_role: compliance
+    implementation_status: implemented
+    frameworks:
+      - {framework: eu_ai_act, reference: "Art. 25"}
+      - {framework: eu_ai_act, reference: "Art. 53-55"}
+
+  - control_key: sod.enforcement
+    title: Segregation of duties enforcement
+    description: Self-approval blocked; conflicting roles flagged via SoD checker.
+    owner_role: platform-security
+    implementation_status: implemented
+    frameworks:
+      - {framework: sox, reference: "ITGC-SoD"}
+      - {framework: soc2, reference: "CC5.3"}
+
+  - control_key: session.management
+    title: Session management and idle timeout
+    description: Configurable idle timeout, max concurrent sessions, force logout.
+    owner_role: platform-security
+    implementation_status: implemented
+    frameworks:
+      - {framework: soc2, reference: "CC6.1"}
+      - {framework: iso27001, reference: "A.8.5"}
+
+  - control_key: api.rate_limiting
+    title: API rate limiting
+    description: Rate limits on public and authenticated endpoints to prevent abuse.
+    owner_role: platform-security
+    implementation_status: implemented
+    frameworks:
+      - {framework: soc2, reference: "CC6.6"}
+      - {framework: pci_dss, reference: "6.4"}
+
+  - control_key: container.image.signing
+    title: Container image signing and verification
+    description: Cosign-signed container images verified at deploy time.
+    owner_role: platform-security
+    implementation_status: partial
+    frameworks:
+      - {framework: soc2, reference: "CC8.1"}
+      - {framework: nist_800_53, reference: "SI-7"}
+      - {framework: eu_cra, reference: "SBOM"}
+
+  - control_key: runtime.security.falco
+    title: Runtime security monitoring
+    description: Falco rules detect anomalous container behavior at runtime.
+    owner_role: platform-security
+    implementation_status: implemented
+    frameworks:
+      - {framework: soc2, reference: "CC7.2"}
+      - {framework: iso27001, reference: "A.8.16"}
+      - {framework: nist_800_53, reference: "SI-4"}
+
+  - control_key: unified.compliance.dashboard
+    title: Unified multi-framework compliance dashboard
+    description: Single pane showing posture per framework, control status, findings, deadlines.
+    owner_role: compliance
+    implementation_status: implemented
+    frameworks:
+      - {framework: soc2, reference: "CC4.1"}
+      - {framework: iso27001, reference: "Clause 9.1"}
+      - {framework: eu_ai_act, reference: "Art. 17"}
+
+  - control_key: horizon.regulatory_scanning
+    title: Regulatory horizon scanning
+    description: Track upcoming regulations across jurisdictions with gap analysis.
+    owner_role: compliance
+    implementation_status: implemented
+    frameworks:
+      - {framework: gdpr, reference: "Art. 24"}
+      - {framework: eu_ai_act, reference: "Art. 4"}

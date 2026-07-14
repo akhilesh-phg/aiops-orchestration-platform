@@ -1,0 +1,30 @@
+# EDPB DPIA criteria (WP248) — ≥2 hits triggers DPIA
+criteria:
+  - id: systematic_evaluation
+    description: Systematic and extensive evaluation of personal aspects
+    weight: 1
+  - id: automated_decision
+    description: Automated decision-making with legal or significant effect
+    weight: 1
+  - id: systematic_monitoring
+    description: Systematic monitoring of publicly accessible areas
+    weight: 1
+  - id: special_category
+    description: Processing special category data (Art. 9)
+    weight: 1
+  - id: large_scale
+    description: Large-scale processing
+    weight: 1
+  - id: vulnerable_subjects
+    description: Data concerning vulnerable subjects (children, employees)
+    weight: 1
+  - id: innovative_technology
+    description: Use of innovative technology (AI/ML)
+    weight: 1
+  - id: cross_border
+    description: Cross-border transfer to third country
+    weight: 1
+  - id: denial_of_service
+    description: Processing that prevents exercise of a right
+    weight: 1
+trigger_threshold: 2

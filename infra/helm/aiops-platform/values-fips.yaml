@@ -1,0 +1,45 @@
+# FIPS 140-3 validated crypto — overlay for FedRAMP / ITAR deployments
+global:
+  fips:
+    enabled: true
+
+postgres:
+  image:
+    repository: registry.example.com/postgres-fips
+    tag: "16-fips"
+  env:
+    - name: OPENSSL_FIPS
+      value: "1"
+
+redis:
+  image:
+    repository: registry.example.com/redis-fips
+    tag: "7-fips"
+
+vault:
+  image:
+    repository: hashicorp/vault-fips
+    tag: "1.16-fips"
+  config: |
+    seal "awskms" { }
+    listener "tcp" { tls_disable = 0 }
+
+neo4j:
+  image:
+    custom: registry.example.com/neo4j-enterprise-fips:5-fips
+
+qdrant:
+  image:
+    tag: fips-latest
+
+apiGateway:
+  env:
+    - name: OPENSSL_FIPS
+      value: "1"
+    - name: CRYPTOGRAPHY_OPENSSL_FIPS
+      value: "1"
+
+istio:
+  global:
+    proxy:
+      image: istio/proxyv2-fips

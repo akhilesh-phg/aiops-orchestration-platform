@@ -1,0 +1,33 @@
+{
+  "capabilities": [
+    {
+      "name": "issues",
+      "description": "Jira issue tracking",
+      "actions": ["list_issues", "create_issue"]
+    }
+  ],
+  "data": {
+    "list_issues": {
+      "issues": [
+        {
+          "key": "SEC-142",
+          "summary": "CVE-2024-1234 in base image",
+          "status": "Open",
+          "priority": "High"
+        }
+      ]
+    }
+  },
+  "writes": {
+    "create_issue": {
+      "set": {},
+      "result": {
+        "key": "SEC-143",
+        "summary": "Remediate CVE-2024-1234",
+        "status": "Open",
+        "url": "https://demo.atlassian.net/browse/SEC-143"
+      }
+    }
+  },
+  "state": { "health_status": "healthy" }
+}

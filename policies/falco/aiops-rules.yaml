@@ -1,0 +1,65 @@
+# Falco runtime security rules for AIOps platform (Phase 2 compliance)
+# Deploy via Falco Helm chart with custom rules ConfigMap
+
+- rule: AIOps Shell in Container
+  desc: Detect shell spawned inside AIOps service containers
+  condition: >
+    spawned_process and container and
+    k8s.ns.name = "aiops-platform" and
+    proc.name in (bash, sh, zsh, dash) and
+    not proc.pname in (supervisord, tini, dumb-init)
+  output: >
+    Shell spawned in AIOps container
+    (user=%user.name container=%container.name ns=%k8s.ns.name
+    cmdline=%proc.cmdline)
+  priority: WARNING
+  tags: [aiops, shell, mitre_execution]
+
+- rule: AIOps Write Below etc
+  desc: Detect writes to /etc from AIOps containers
+  condition: >
+    open_write and container and
+    k8s.ns.name = "aiops-platform" and
+    fd.name startswith /etc/
+  output: >
+    File below /etc opened for writing
+    (user=%user.name file=%fd.name container=%container.name)
+  priority: ERROR
+  tags: [aiops, filesystem, mitre_persistence]
+
+- rule: AIOps Unexpected Outbound Connection
+  desc: Agent runtime connecting to non-whitelisted external hosts
+  condition: >
+    outbound and container and
+    k8s.ns.name = "aiops-platform" and
+    container.image.repository contains "agent-runtime" and
+    not fd.sip in (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16) and
+    not fd.sport in (443, 8200)
+  output: >
+    Unexpected outbound connection from agent runtime
+    (connection=%fd.name container=%container.name)
+  priority: WARNING
+  tags: [aiops, network, mitre_exfiltration]
+
+- rule: AIOps Vault Token Access
+  desc: Non-Vault pods reading Vault token files
+  condition: >
+    open_read and container and
+    k8s.ns.name = "aiops-platform" and
+    fd.name contains vault-token and
+    not container.image.repository contains "vault"
+  output: >
+    Vault token file read by non-Vault container
+    (file=%fd.name container=%container.name)
+  priority: CRITICAL
+  tags: [aiops, secrets, mitre_credential_access]
+
+- rule: AIOps Privileged Container
+  desc: Privileged container started in aiops-platform namespace
+  condition: >
+    container and k8s.ns.name = "aiops-platform" and
+    container.privileged=true
+  output: >
+    Privileged container started (container=%container.name image=%container.image)
+  priority: CRITICAL
+  tags: [aiops, container, mitre_privilege_escalation]

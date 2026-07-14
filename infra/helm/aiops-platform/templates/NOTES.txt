@@ -1,0 +1,18 @@
+AIOps Orchestration Platform has been deployed.
+
+Release: {{ .Release.Name }}
+Namespace: {{ .Release.Namespace }}
+
+{{- if .Values.ingress.enabled }}
+
+Access the platform at: https://{{ .Values.ingress.host }}
+{{- else }}
+
+Port-forward the API gateway:
+  kubectl port-forward svc/{{ include "aiops-platform.fullname" . }}-api-gateway 8000:8000 -n {{ .Release.Namespace }}
+{{- end }}
+
+Next steps:
+  1. Configure secrets: kubectl edit secret {{ include "aiops-platform.fullname" . }}-secrets -n {{ .Release.Namespace }}
+  2. Seed knowledge graph: POST /api/v1/knowledge-graph/seed
+  3. Read docs/operations/deployment-runbook.md

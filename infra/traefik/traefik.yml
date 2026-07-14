@@ -1,0 +1,10 @@
+# Traefik static config for secure local development overlay
+
+tls:
+  certificates:
+    - certFile: /certs/local.crt
+      keyFile: /certs/local.key
+
+entryPoints:
+  websecure:
+    address: ":443"

@@ -1,0 +1,49 @@
+{
+  "capabilities": [
+    {
+      "name": "incidents",
+      "description": "PagerDuty incident management",
+      "actions": ["list_incidents", "create_incident", "resolve_incident"]
+    }
+  ],
+  "data": {
+    "list_incidents": {
+      "incidents": [
+        {
+          "id": "PD-DEMO-001",
+          "title": "High CPU on api-gateway",
+          "status": "triggered",
+          "urgency": "high"
+        }
+      ]
+    }
+  },
+  "writes": {
+    "create_incident": {
+      "set": {},
+      "result": {
+        "incident_id": "PD-DEMO-002",
+        "status": "triggered",
+        "message": "Incident created"
+      }
+    },
+    "resolve_incident": {
+      "set": {
+        "overlays": {
+          "list_incidents": {
+            "incidents": [
+              {
+                "id": "PD-DEMO-001",
+                "title": "High CPU on api-gateway",
+                "status": "resolved",
+                "urgency": "high"
+              }
+            ]
+          }
+        }
+      },
+      "result": { "incident_id": "PD-DEMO-001", "status": "resolved" }
+    }
+  },
+  "state": { "health_status": "healthy" }
+}

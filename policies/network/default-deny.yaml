@@ -1,0 +1,102 @@
+# Kubernetes NetworkPolicies — default-deny with explicit allow rules
+# Applied per namespace for AIOps platform services (Phase 2 compliance)
+
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+  namespace: aiops-platform
+  labels:
+    app.kubernetes.io/part-of: aiops-platform
+    compliance.aiops/policy: network-segmentation
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-api-gateway-ingress
+  namespace: aiops-platform
+spec:
+  podSelector:
+    matchLabels:
+      app: api-gateway
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              name: ingress-nginx
+        - podSelector:
+            matchLabels:
+              app: traefik
+      ports:
+        - protocol: TCP
+          port: 8000
+
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-internal-services
+  namespace: aiops-platform
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/part-of: aiops-platform
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/part-of: aiops-platform
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/part-of: aiops-platform
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              name: aiops-data
+      ports:
+        - protocol: TCP
+          port: 5432
+        - protocol: TCP
+          port: 6379
+        - protocol: TCP
+          port: 7687
+    - ports:
+        - protocol: TCP
+          port: 443
+        - protocol: TCP
+          port: 8200
+
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: deny-egress-external-agents
+  namespace: aiops-platform
+spec:
+  podSelector:
+    matchLabels:
+      app: agent-runtime
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app: connector-hub
+    - ports:
+        - protocol: TCP
+          port: 443

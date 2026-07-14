@@ -1,0 +1,14 @@
+{
+  "name": "@aiops/theme",
+  "version": "0.1.0",
+  "private": true,
+  "exports": {
+    "./tokens.css": "./src/tokens.css",
+    "./globals.css": "./src/globals.css"
+  },
+  "scripts": {
+    "build": "echo 'theme: no build step'",
+    "typecheck": "echo 'no types'",
+    "lint": "echo 'no lint configured'"
+  }
+}

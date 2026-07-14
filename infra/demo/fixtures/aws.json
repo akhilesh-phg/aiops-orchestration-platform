@@ -1,0 +1,40 @@
+{
+  "capabilities": [
+    {
+      "name": "cost",
+      "description": "AWS cost and resource queries",
+      "actions": ["get_cost_and_usage", "list_instances"]
+    }
+  ],
+  "data": {
+    "get_cost_and_usage": {
+      "total_cost_usd": 4280.50,
+      "previous_period_usd": 3095.20,
+      "change_percent": 38.3,
+      "top_services": ["EC2", "RDS", "S3"]
+    },
+    "list_instances": {
+      "instances": [
+        { "id": "i-demo-001", "type": "m5.2xlarge", "state": "running", "monthly_cost_usd": 280 }
+      ]
+    }
+  },
+  "writes": {
+    "rightsizing_recommendation": {
+      "set": {
+        "overlays": {
+          "get_cost_and_usage": {
+            "total_cost_usd": 3520.00,
+            "previous_period_usd": 4280.50,
+            "change_percent": -17.8
+          }
+        }
+      },
+      "result": {
+        "savings_usd": 760.50,
+        "recommendation": "Resize m5.2xlarge to m5.xlarge"
+      }
+    }
+  },
+  "state": { "health_status": "healthy" }
+}

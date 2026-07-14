@@ -1,0 +1,49 @@
+vendors:
+  - name: OpenAI
+    category: llm_provider
+    risk_tier: critical
+    is_subprocessor: true
+    data_categories: [prompts, completions, embeddings]
+    region: US
+    contract_type: DPA
+    status: active
+  - name: Anthropic
+    category: llm_provider
+    risk_tier: critical
+    is_subprocessor: true
+    data_categories: [prompts, completions]
+    region: US
+    contract_type: DPA
+    status: active
+  - name: Amazon Web Services
+    category: cloud
+    risk_tier: critical
+    is_subprocessor: true
+    data_categories: [infrastructure, storage, compute]
+    region: multi
+    contract_type: DPA
+    status: active
+  - name: Google Cloud Platform
+    category: cloud
+    risk_tier: high
+    is_subprocessor: true
+    data_categories: [infrastructure, storage]
+    region: multi
+    contract_type: DPA
+    status: active
+  - name: Microsoft Azure
+    category: cloud
+    risk_tier: high
+    is_subprocessor: true
+    data_categories: [infrastructure, storage]
+    region: multi
+    contract_type: DPA
+    status: active
+  - name: Meta (Llama)
+    category: llm_provider
+    risk_tier: medium
+    is_subprocessor: false
+    data_categories: [model_weights]
+    region: US
+    contract_type: MSA
+    status: active

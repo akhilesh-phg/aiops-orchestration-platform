@@ -1,0 +1,233 @@
+# Additional framework-specific controls (SOC 2 TSC, SOX ITGC, HIPAA, FedRAMP)
+controls:
+  - control_key: soc2.availability.capacity
+    title: SOC 2 A1.1 — Capacity planning
+    description: Capacity forecasts, utilization thresholds, and scaling runbooks for API, dashboard, and agent runtime.
+    owner_role: platform-ops
+    implementation_status: implemented
+    evidence_collector_id: soc2.availability.slo
+    frameworks:
+      - {framework: soc2, reference: "A1.1"}
+
+  - control_key: soc2.availability.dr_bcp
+    title: SOC 2 A1.2 — DR and business continuity
+    description: Documented RTO/RPO targets with automated backup-restore verification.
+    owner_role: platform-ops
+    implementation_status: implemented
+    evidence_collector_id: dr.backup_restore
+    frameworks:
+      - {framework: soc2, reference: "A1.2"}
+
+  - control_key: soc2.availability.recovery_test
+    title: SOC 2 A1.3 — Recovery testing
+    description: Quarterly DR tests with evidence stored in control_test_results.
+    owner_role: platform-ops
+    implementation_status: automated
+    evidence_collector_id: dr.backup_restore
+    frameworks:
+      - {framework: soc2, reference: "A1.3"}
+
+  - control_key: soc2.pi.input_validation
+    title: SOC 2 PI1.1 — Input validation
+    description: Pydantic request validation on all API endpoints; invalid input returns 422.
+    owner_role: platform-security
+    implementation_status: automated
+    evidence_collector_id: soc2.pi.validation
+    frameworks:
+      - {framework: soc2, reference: "PI1.1"}
+
+  - control_key: soc2.pi.processing_validation
+    title: SOC 2 PI1.2 — Processing validation
+    description: Confidence scoring gates agent processing; low confidence forces human review.
+    owner_role: platform-ops
+    implementation_status: implemented
+    frameworks:
+      - {framework: soc2, reference: "PI1.2"}
+
+  - control_key: soc2.pi.output_validation
+    title: SOC 2 PI1.3 — Output validation
+    description: Response filtering and PII masking on agent outputs.
+    owner_role: compliance
+    implementation_status: implemented
+    frameworks:
+      - {framework: soc2, reference: "PI1.3"}
+
+  - control_key: soc2.pi.error_handling
+    title: SOC 2 PI1.4 — Error handling
+    description: Structured error responses; failures logged to immutable audit trail.
+    owner_role: platform-ops
+    implementation_status: implemented
+    evidence_collector_id: soc2.pi.validation
+    frameworks:
+      - {framework: soc2, reference: "PI1.4"}
+
+  - control_key: soc2.pi.data_quality
+    title: SOC 2 PI1.5 — Data quality monitors
+    description: RAG lineage metrics and drift alerts feed data-quality evidence.
+    owner_role: compliance
+    implementation_status: implemented
+    frameworks:
+      - {framework: soc2, reference: "PI1.5"}
+
+  - control_key: soc2.confidentiality.encryption
+    title: SOC 2 C1.1 — Confidential information protection
+    description: Encryption at rest and in transit for confidential data classes.
+    owner_role: platform-security
+    implementation_status: implemented
+    frameworks:
+      - {framework: soc2, reference: "C1.1"}
+
+  - control_key: soc2.confidentiality.disposal
+    title: SOC 2 C1.2 — Confidential data disposal
+    description: Retention engine purges per policy with legal-hold exceptions.
+    owner_role: compliance
+    implementation_status: implemented
+    frameworks:
+      - {framework: soc2, reference: "C1.2"}
+
+  - control_key: soc2.privacy.notice
+    title: SOC 2 P1-P8 — Privacy program
+    description: Privacy notice, consent, subject rights, and purpose limitation aligned with GDPR controls.
+    owner_role: compliance
+    implementation_status: implemented
+    frameworks:
+      - {framework: soc2, reference: "P1"}
+      - {framework: soc2, reference: "P2"}
+      - {framework: soc2, reference: "P3"}
+      - {framework: soc2, reference: "P4"}
+      - {framework: soc2, reference: "P5"}
+      - {framework: soc2, reference: "P6"}
+      - {framework: soc2, reference: "P7"}
+      - {framework: soc2, reference: "P8"}
+
+  - control_key: hipaa.integrity.hmac
+    title: HIPAA 164.312(c) — PHI integrity controls
+    description: Per-record HMAC with Vault transit key; daily verification job.
+    owner_role: platform-security
+    implementation_status: automated
+    evidence_collector_id: hipaa.phi.integrity
+    frameworks:
+      - {framework: hipaa, reference: "164.312(c)"}
+
+  - control_key: hipaa.breach.notification
+    title: HIPAA Breach Notification Rule
+    description: 60-day SLA workflow with individual, HHS, and media templates.
+    owner_role: compliance
+    implementation_status: implemented
+    frameworks:
+      - {framework: hipaa, reference: "164.400-414"}
+
+  - control_key: hipaa.deidentification
+    title: HIPAA 164.514 de-identification
+    description: Safe Harbor (18 identifiers) and Expert Determination workflows.
+    owner_role: compliance
+    implementation_status: implemented
+    frameworks:
+      - {framework: hipaa, reference: "164.514"}
+
+  - control_key: sox.itgc.access
+    title: SOX ITGC — Access controls
+    description: Logical access, provisioning, MFA, and quarterly certification campaigns.
+    owner_role: platform-security
+    implementation_status: implemented
+    frameworks:
+      - {framework: sox, reference: "ITGC-Access"}
+
+  - control_key: sox.itgc.change
+    title: SOX ITGC — Change management
+    description: CAB-approved change tickets linked to agent actions.
+    owner_role: platform-ops
+    implementation_status: implemented
+    frameworks:
+      - {framework: sox, reference: "ITGC-Change"}
+
+  - control_key: sox.itgc.operations
+    title: SOX ITGC — Computer operations
+    description: Backup, monitoring, job scheduling, and incident response.
+    owner_role: platform-ops
+    implementation_status: implemented
+    frameworks:
+      - {framework: sox, reference: "ITGC-Operations"}
+
+  - control_key: sox.itgc.development
+    title: SOX ITGC — Program development
+    description: SDLC, code review, CI security gates, and container signing.
+    owner_role: platform-security
+    implementation_status: partial
+    frameworks:
+      - {framework: sox, reference: "ITGC-Development"}
+
+  - control_key: sox.attestation.302
+    title: SOX Section 302 attestation
+    description: Quarterly senior-management sign-off on disclosure controls.
+    owner_role: finance
+    implementation_status: implemented
+    frameworks:
+      - {framework: sox, reference: "302"}
+
+  - control_key: sox.attestation.404
+    title: SOX Section 404 attestation
+    description: Quarterly ICFR attestation with deficiency and material-weakness register.
+    owner_role: finance
+    implementation_status: implemented
+    frameworks:
+      - {framework: sox, reference: "404"}
+
+  - control_key: pci.pan.tokenization
+    title: PCI DSS — PAN tokenization
+    description: Vault FPE tokenization at ingestion; PAN never stored in logs.
+    owner_role: platform-security
+    implementation_status: implemented
+    frameworks:
+      - {framework: pci_dss, reference: "3.4"}
+      - {framework: pci_dss, reference: "3.5"}
+
+  - control_key: pci.asv.scanning
+    title: PCI DSS — ASV vulnerability scanning
+    description: Quarterly ASV scan scheduling and evidence retention.
+    owner_role: platform-security
+    implementation_status: implemented
+    frameworks:
+      - {framework: pci_dss, reference: "11.3"}
+
+  - control_key: fedramp.conmon
+    title: FedRAMP Continuous Monitoring
+    description: ConMon runbook, POA&M tracking, and monthly vulnerability reporting.
+    owner_role: compliance
+    implementation_status: implemented
+    frameworks:
+      - {framework: nist_800_53, reference: "CA-7"}
+
+  - control_key: itar.us_person_access
+    title: ITAR US-person access enforcement
+    description: Keycloak is_us_person attribute with OPA deny for ITAR-tagged resources.
+    owner_role: platform-security
+    implementation_status: automated
+    frameworks:
+      - {framework: itar, reference: "US-Person-Only"}
+
+  - control_key: itar.export_control_tagging
+    title: ITAR/EAR export-control tagging
+    description: Data classifier tags ITAR/EAR/CUI; LLM router enforces local-only for ITAR.
+    owner_role: compliance
+    implementation_status: automated
+    frameworks:
+      - {framework: itar, reference: "Export-Control-Tagging"}
+      - {framework: ear, reference: "Export-Control-Tagging"}
+
+  - control_key: cui.handling
+    title: CUI handling per NIST SP 800-171
+    description: CUI tagging end-to-end with storage and output restrictions.
+    owner_role: compliance
+    implementation_status: implemented
+    frameworks:
+      - {framework: sp_800_171, reference: "3.1.1"}
+
+  - control_key: fips.crypto.modules
+    title: FIPS 140-3 validated cryptography
+    description: FIPS mode across Postgres, Redis, Neo4j, Qdrant, Vault, Istio, and application crypto.
+    owner_role: platform-security
+    implementation_status: implemented
+    evidence_collector_id: fips.modules.validated
+    frameworks:
+      - {framework: fedramp, reference: "FIPS-140-3"}

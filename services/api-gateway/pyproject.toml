@@ -1,0 +1,47 @@
+[project]
+name = "api-gateway"
+version = "0.1.0"
+description = "AIOps Platform API Gateway"
+requires-python = ">=3.12"
+dependencies = [
+    "aiops-shared",
+    "aiops-connectors",
+    "aiops-orchestrator",
+    "aiops-fine-tuning",
+    "aiops-risk-classifier",
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "sqlalchemy[asyncio]>=2.0.36",
+    "asyncpg>=0.30.0",
+    "alembic>=1.14.0",
+    "redis>=5.2.0",
+    "httpx>=0.28.0",
+    "python-jose[cryptography]>=3.3.0",
+    "litellm>=1.55.0",
+    "structlog>=24.4.0",
+    "pydantic-settings>=2.6.0",
+    "neo4j>=5.26.0",
+]
+
+[tool.uv.sources]
+aiops-shared = { workspace = true }
+aiops-connectors = { workspace = true }
+aiops-orchestrator = { workspace = true }
+aiops-fine-tuning = { workspace = true }
+aiops-risk-classifier = { workspace = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/api_gateway"]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+]
+
+[project.scripts]
+api-gateway = "api_gateway.main:run"

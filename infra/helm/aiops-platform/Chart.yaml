@@ -1,0 +1,13 @@
+apiVersion: v2
+name: aiops-platform
+description: AIOps Orchestration Platform — umbrella Helm chart
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+kubeVersion: ">=1.27.0"
+keywords:
+  - aiops
+  - orchestration
+  - agents
+maintainers:
+  - name: AIOps Platform Team

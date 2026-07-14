@@ -1,0 +1,38 @@
+groups:
+  - name: soc2_availability
+    rules:
+      - alert: ApiGatewaySLOViolation
+        expr: avg_over_time(up{job="api-gateway"}[30d]) < 0.999
+        for: 5m
+        labels:
+          severity: critical
+          tsc: A1.1
+        annotations:
+          summary: API Gateway below 99.9% monthly SLO
+
+      - alert: DashboardSLOViolation
+        expr: avg_over_time(probe_success{job="dashboard-synthetic"}[30d]) < 0.995
+        for: 5m
+        labels:
+          severity: warning
+          tsc: A1.1
+
+      - alert: AgentRuntimeSLOViolation
+        expr: |
+          (
+            sum(rate(agent_executions_success_total[30d]))
+            / sum(rate(agent_executions_total[30d]))
+          ) < 0.99
+        for: 10m
+        labels:
+          severity: warning
+          tsc: A1.1
+
+      - alert: DRTestOverdue
+        expr: time() - dr_last_restore_test_timestamp > 95 * 24 * 3600
+        for: 1h
+        labels:
+          severity: warning
+          tsc: A1.3
+        annotations:
+          summary: Quarterly DR restore test overdue

@@ -1,0 +1,33 @@
+controls:
+  - control_key: nis2.risk_management
+    title: NIS2 risk management measures
+    description: Technical and organizational measures for network and information system security including policies, asset management, and cryptography.
+    owner_role: ciso
+    implementation_status: implemented
+    frameworks:
+      - {framework: nis2, reference: "Art. 21"}
+
+  - control_key: nis2.incident_reporting
+    title: NIS2 incident reporting workflow
+    description: Significant incident reporting with 24h early warning, 72h notification, and 1-month final report SLAs with auto-generated drafts.
+    owner_role: compliance
+    implementation_status: implemented
+    evidence_collector_id: nis2.incident_reporting
+    frameworks:
+      - {framework: nis2, reference: "Art. 23"}
+
+  - control_key: nis2.supply_chain_security
+    title: Supply chain security
+    description: Security requirements for suppliers and service providers; security-by-design in acquisition and development.
+    owner_role: vendor-management
+    implementation_status: implemented
+    frameworks:
+      - {framework: nis2, reference: "Art. 21(2)(d)"}
+
+  - control_key: nis2.management_accountability
+    title: Management body accountability
+    description: Management body approval and oversight of cybersecurity risk-management measures; training for management members.
+    owner_role: executive
+    implementation_status: implemented
+    frameworks:
+      - {framework: nis2, reference: "Art. 20"}

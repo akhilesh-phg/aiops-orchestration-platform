@@ -1,0 +1,48 @@
+{
+  "capabilities": [
+    {
+      "name": "alerts",
+      "description": "Prometheus alert queries",
+      "actions": ["list_alerts", "query_metrics"]
+    }
+  ],
+  "data": {
+    "list_alerts": {
+      "alerts": [
+        {
+          "id": "alert-high-cpu",
+          "name": "HighCPUUsage",
+          "severity": "critical",
+          "service": "api-gateway",
+          "status": "firing"
+        }
+      ]
+    },
+    "query_metrics": {
+      "metric": "container_cpu_usage_seconds_total",
+      "value": 0.92,
+      "threshold": 0.85
+    }
+  },
+  "writes": {
+    "silence_alert": {
+      "set": {
+        "overlays": {
+          "list_alerts": {
+            "alerts": [
+              {
+                "id": "alert-high-cpu",
+                "name": "HighCPUUsage",
+                "severity": "warning",
+                "service": "api-gateway",
+                "status": "resolved"
+              }
+            ]
+          }
+        }
+      },
+      "result": { "silenced": true, "alert_id": "alert-high-cpu" }
+    }
+  },
+  "state": { "health_status": "healthy" }
+}

@@ -1,0 +1,27 @@
+# EU AI Act Annex III high-risk categories (reference seed)
+categories:
+  - id: annex_iii_1_biometric
+    title: Biometric identification and categorisation of natural persons
+    article: "Annex III, point 1"
+  - id: annex_iii_2_critical_infrastructure
+    title: Critical infrastructure (energy, water, heating, transport, digital)
+    article: "Annex III, point 2"
+    agent_types: [infrastructure, monitoring, release, cicd, cost]
+  - id: annex_iii_3_education
+    title: Education and vocational training
+    article: "Annex III, point 3"
+  - id: annex_iii_4_employment
+    title: Employment, workers management, and access to self-employment
+    article: "Annex III, point 4"
+  - id: annex_iii_5_essential_services
+    title: Access to essential private and public services
+    article: "Annex III, point 5"
+  - id: annex_iii_6_law_enforcement
+    title: Law enforcement
+    article: "Annex III, point 6"
+  - id: annex_iii_7_migration
+    title: Migration, asylum, and border control
+    article: "Annex III, point 7"
+  - id: annex_iii_8_justice
+    title: Administration of justice and democratic processes
+    article: "Annex III, point 8"

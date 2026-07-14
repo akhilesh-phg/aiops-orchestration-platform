@@ -1,0 +1,7 @@
+rules:
+  - id: hardcoded-secret
+    patterns:
+      - pattern: password = "..."
+    message: Potential hardcoded secret detected
+    severity: WARNING
+    languages: [python, typescript, javascript]

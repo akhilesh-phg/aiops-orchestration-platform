@@ -1,0 +1,60 @@
+{
+  "capabilities": [
+    {
+      "name": "workflows",
+      "description": "CI/CD workflow operations",
+      "actions": ["list_workflow_runs", "trigger_workflow", "get_repo"]
+    }
+  ],
+  "data": {
+    "list_workflow_runs": {
+      "workflow_runs": [
+        {
+          "id": 7421,
+          "name": "CI Pipeline",
+          "status": "completed",
+          "conclusion": "failure",
+          "head_branch": "main",
+          "workflow_run_id": "demo-7421"
+        }
+      ]
+    },
+    "get_repo": {
+      "name": "acme-platform",
+      "full_name": "acme/acme-platform",
+      "default_branch": "main"
+    },
+    "list_repos": {
+      "repositories": [{"name": "acme-platform", "private": false}]
+    }
+  },
+  "writes": {
+    "trigger_workflow": {
+      "set": {
+        "health_status": "healthy",
+        "overlays": {
+          "list_workflow_runs": {
+            "workflow_runs": [
+              {
+                "id": 7422,
+                "name": "CI Pipeline",
+                "status": "completed",
+                "conclusion": "success",
+                "head_branch": "main",
+                "workflow_run_id": "demo-7422"
+              }
+            ]
+          }
+        }
+      },
+      "result": {
+        "workflow_run_id": "demo-7422",
+        "status": "queued",
+        "message": "Workflow triggered successfully"
+      }
+    }
+  },
+  "state": {
+    "health_status": "healthy"
+  }
+}

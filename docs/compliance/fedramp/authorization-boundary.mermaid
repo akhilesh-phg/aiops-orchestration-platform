@@ -1,0 +1,24 @@
+flowchart TB
+    subgraph boundary [Authorization Boundary]
+        IG[Ingress / Traefik]
+        API[API Gateway]
+        ORCH[Orchestrator / Agents]
+        PG[(PostgreSQL)]
+        RD[(Redis)]
+        N4J[(Neo4j)]
+        QD[(Qdrant)]
+        VT[Vault]
+    end
+    subgraph external [External - Outside Boundary]
+        KC[Keycloak IdP]
+        LLM_EXT[External LLM - blocked for ITAR]
+    end
+    Users[Operators] --> IG
+    IG --> API
+    API --> ORCH
+    API --> PG
+    ORCH --> PG
+    ORCH --> RD
+    API --> VT
+    KC -.-> API
+    ORCH -.->|local only if ITAR| LLM_EXT

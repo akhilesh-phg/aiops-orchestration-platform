@@ -1,0 +1,70 @@
+# AWS deployment profile overrides (EKS).
+# Usage: helm install aiops-platform ./aiops-platform -f values.yaml -f values-aws.yaml
+
+global:
+  storageClass: gp3
+
+platform:
+  environment: aws
+
+ingress:
+  className: alb
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTPS":443}]'
+    alb.ingress.kubernetes.io/certificate-arn: ""  # ACM certificate ARN
+  host: aiops.example.com
+  tls:
+    enabled: true
+    secretName: aiops-tls-aws
+
+apiGateway:
+  replicaCount: 3
+  autoscaling:
+    enabled: true
+    minReplicas: 3
+    maxReplicas: 20
+
+# Use managed services where available (disable bundled sub-charts)
+postgres:
+  enabled: false
+  external:
+    enabled: true
+    host: ""  # RDS endpoint
+    port: 5432
+    sslMode: require
+
+redis:
+  enabled: false
+  external:
+    enabled: true
+    host: ""  # ElastiCache endpoint
+
+neo4j:
+  enabled: true  # or Neo4j Aura via external config
+  persistence:
+    size: 20Gi
+
+vault:
+  enabled: false
+  external:
+    enabled: true
+    addr: ""  # HCP Vault or self-hosted URL
+
+minio:
+  enabled: false  # use S3 instead
+
+s3:
+  enabled: true
+  bucket: aiops-platform-data
+  region: us-east-1
+
+featureGates:
+  knowledgeGraph: true
+  reporting: true
+
+serviceAccount:
+  create: true
+  annotations:
+    eks.amazonaws.com/role-arn: ""  # IRSA role for S3/Secrets access

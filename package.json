@@ -1,0 +1,29 @@
+{
+  "name": "aiops-platform",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "format": "prettier --write \"**/*.{ts,tsx,js,json,md}\"",
+    "website:dev": "turbo run dev --filter=@aiops/website",
+    "website:build": "turbo run build --filter=@aiops/website",
+    "website:deploy": "wrangler pages deploy apps/website/out --project-name=phg-aiops-platform-website --branch=main --commit-dirty=true",
+    "deploy": "wrangler pages deploy apps/website/out --project-name=phg-aiops-platform-website --branch=main --commit-dirty=true"
+  },
+  "devDependencies": {
+    "prettier": "^3.4.2",
+    "turbo": "^2.3.3",
+    "typescript": "^5.7.2",
+    "wrangler": "^4.94.0"
+  },
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=20"
+  }
+}

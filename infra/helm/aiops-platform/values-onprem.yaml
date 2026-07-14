@@ -1,0 +1,55 @@
+# On-premises deployment profile overrides.
+# Usage: helm install aiops-platform ./aiops-platform -f values.yaml -f values-onprem.yaml
+
+global:
+  storageClass: "local-path"  # or customer-provided StorageClass
+
+platform:
+  environment: onprem
+
+ingress:
+  className: nginx
+  host: aiops.internal.example.com
+  tls:
+    enabled: true
+    secretName: aiops-tls-onprem
+
+apiGateway:
+  replicaCount: 2
+  resources:
+    requests:
+      cpu: 500m
+      memory: 512Mi
+    limits:
+      cpu: "2"
+      memory: 2Gi
+  env:
+  # On-prem typically uses self-hosted LLM or customer network egress controls
+    LLM_PROVIDER: local
+
+postgres:
+  persistence:
+    size: 50Gi
+
+neo4j:
+  persistence:
+    size: 10Gi
+
+vault:
+  mode: ha  # customer runs Vault HA cluster
+  external:
+    enabled: false
+
+keycloak:
+  env:
+    KC_PROXY: edge
+
+featureGates:
+  knowledgeGraph: true
+  reporting: true
+
+# MinIO for on-prem object storage (reports, backups)
+minio:
+  enabled: true
+  persistence:
+    size: 50Gi

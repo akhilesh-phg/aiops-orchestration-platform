@@ -1,0 +1,103 @@
+# Hosted demo deployment — demo.purplehornbill.com
+# Usage:
+#   helm upgrade --install aiops-demo ./infra/helm/aiops-platform \
+#     -n aiops-demo --create-namespace \
+#     -f values.yaml -f values-demo.yaml \
+#     --set apiGateway.image.tag=demo-<sha> \
+#     --set web.image.tag=demo-<sha>
+
+platform:
+  environment: demo
+  fullnameOverride: aiops-demo
+
+# Isolated namespace; never co-tenant with production
+namespaceOverride: aiops-demo
+
+ingress:
+  enabled: true
+  className: traefik
+  host: demo.purplehornbill.com
+  annotations:
+    # Cloudflare DNS → cluster Traefik; TLS via cert-manager
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    traefik.ingress.kubernetes.io/router.middlewares: aiops-demo-rate-limit@kubernetescrd
+  tls:
+    enabled: true
+    secretName: demo-purplehornbill-tls
+
+apiGateway:
+  keycloakRealm: aiops-demo
+  replicaCount: 2
+  image:
+    repository: ghcr.io/purplehornbill/aiops-api-gateway
+    tag: demo-latest
+    pullPolicy: Always
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 6
+  extraEnv:
+    DEMO_MODE: "true"
+    MOCK_CONNECTORS: "true"
+    MOCK_LLM: "true"
+    EXECUTE_CONNECTOR_STEPS: "true"
+    API_ENV: demo
+    CORS_ORIGINS: "https://demo.purplehornbill.com"
+
+web:
+  replicaCount: 2
+  image:
+    repository: ghcr.io/purplehornbill/aiops-web
+    tag: demo-latest
+    pullPolicy: Always
+  extraEnv:
+    NEXT_PUBLIC_API_URL: "https://demo.purplehornbill.com"
+
+postgres:
+  enabled: true
+  auth:
+    username: aiops_demo
+    database: aiops_demo
+  persistence:
+    size: 10Gi
+
+redis:
+  enabled: true
+
+neo4j:
+  enabled: true
+
+keycloak:
+  enabled: true
+  realmImport: aiops-demo
+
+vault:
+  enabled: true
+  mode: dev
+
+featureGates:
+  knowledgeGraph: true
+  reporting: true
+  llmObserver: true
+  complianceDashboard: true
+  ssoSaml: true
+  customTheming: true
+  moduleMarketplace: true
+
+networkPolicy:
+  enabled: true
+  defaultDeny: false
+
+monitoring:
+  enabled: false
+
+demo:
+  enabled: true
+  cronJobs:
+    tenantGc:
+      enabled: true
+      schedule: "*/30 * * * *"
+      idleHours: 4
+    nightlyReseed:
+      enabled: true
+      schedule: "0 2 * * *"

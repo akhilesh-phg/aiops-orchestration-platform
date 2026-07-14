@@ -1,0 +1,45 @@
+{
+  "capabilities": [
+    {
+      "name": "applications",
+      "description": "ArgoCD application sync",
+      "actions": ["list_applications", "sync_application"]
+    }
+  ],
+  "data": {
+    "list_applications": {
+      "applications": [
+        {
+          "name": "api-gateway",
+          "sync_status": "Synced",
+          "health": "Healthy",
+          "revision": "abc123"
+        }
+      ]
+    }
+  },
+  "writes": {
+    "sync_application": {
+      "set": {
+        "overlays": {
+          "list_applications": {
+            "applications": [
+              {
+                "name": "api-gateway",
+                "sync_status": "Synced",
+                "health": "Healthy",
+                "revision": "def456"
+              }
+            ]
+          }
+        }
+      },
+      "result": {
+        "application": "api-gateway",
+        "revision": "def456",
+        "message": "Application synced"
+      }
+    }
+  },
+  "state": { "health_status": "healthy" }
+}

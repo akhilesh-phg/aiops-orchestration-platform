@@ -1,0 +1,171 @@
+# Demo stack — sibling to production compose (aiops-demo project, offset ports)
+# Usage: docker compose --project-name aiops-demo -f infra/demo/docker-compose.demo.yml --env-file infra/demo/.env.demo up -d
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: aiops-demo-postgres
+    environment:
+      POSTGRES_USER: aiops
+      POSTGRES_PASSWORD: aiops_dev_password
+      POSTGRES_DB: aiops
+    ports:
+      - "5532:5432"
+    volumes:
+      - aiops-demo-postgres-data:/var/lib/postgresql/data
+      - ./postgres/init-demo.sql:/docker-entrypoint-initdb.d/02-init-demo.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aiops -d aiops"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: aiops-demo-redis
+    command: redis-server --appendonly yes
+    ports:
+      - "6479:6379"
+    volumes:
+      - aiops-demo-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  neo4j:
+    image: neo4j:5-community
+    container_name: aiops-demo-neo4j
+    environment:
+      NEO4J_AUTH: neo4j/aiops_demo_password
+    ports:
+      - "7574:7474"
+      - "7787:7687"
+    volumes:
+      - aiops-demo-neo4j-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:7474 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  vault:
+    image: hashicorp/vault:1.17
+    container_name: aiops-demo-vault
+    cap_add:
+      - IPC_LOCK
+    environment:
+      VAULT_DEV_ROOT_TOKEN_ID: demo-root-token
+      VAULT_DEV_LISTEN_ADDRESS: 0.0.0.0:8200
+    ports:
+      - "8280:8200"
+    command: server -dev -dev-root-token-id=demo-root-token
+    healthcheck:
+      test: ["CMD", "vault", "status", "-address=http://127.0.0.1:8200"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  vault-init:
+    image: hashicorp/vault:1.17
+    container_name: aiops-demo-vault-init
+    depends_on:
+      vault:
+        condition: service_healthy
+    environment:
+      VAULT_ADDR: http://vault:8200
+      VAULT_TOKEN: demo-root-token
+    volumes:
+      - ./vault/init-demo.sh:/vault/init-demo.sh:ro
+    entrypoint: ["/bin/sh", "/vault/init-demo.sh"]
+    restart: "no"
+
+  opa:
+    image: openpolicyagent/opa:0.70.0
+    container_name: aiops-demo-opa
+    command: ["run", "--server", "--addr", "0.0.0.0:8181", "/policies"]
+    ports:
+      - "8182:8181"
+    volumes:
+      - ../../policies/opa:/policies:ro
+    healthcheck:
+      test: ["CMD", "/opa", "eval", "true"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:24.0
+    container_name: aiops-demo-keycloak
+    command: start-dev --import-realm
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+      KC_HTTP_PORT: 8080
+    ports:
+      - "8180:8080"
+    volumes:
+      - ./keycloak/realm-aiops-demo.json:/opt/keycloak/data/import/realm-aiops-demo.json:ro
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/8080"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 60s
+
+  api-gateway:
+    build:
+      context: ../..
+      dockerfile: infra/docker/api-gateway.Dockerfile
+    container_name: aiops-demo-api-gateway
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      vault:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+      opa:
+        condition: service_healthy
+    environment:
+      API_ENV: demo
+      DEMO_MODE: "true"
+      MOCK_CONNECTORS: "true"
+      MOCK_LLM: "true"
+      EXECUTE_CONNECTOR_STEPS: "true"
+      DATABASE_URL: postgresql+asyncpg://aiops_demo:aiops_demo_password@postgres:5432/aiops_demo
+      REDIS_URL: redis://redis:6379/0
+      VAULT_ADDR: http://vault:8200
+      VAULT_TOKEN: demo-root-token
+      VAULT_TRANSIT_KEY: demo-tenant-key
+      KEYCLOAK_URL: http://keycloak:8080
+      KEYCLOAK_REALM: aiops-demo
+      KEYCLOAK_LOGIN_CLIENT_ID: aiops-api
+      KEYCLOAK_LOGIN_CLIENT_SECRET: aiops-api-demo-secret
+      OPA_URL: http://opa:8181
+      CORS_ORIGINS: http://localhost:3100,http://localhost:3000
+      NEO4J_URI: bolt://neo4j:7687
+      NEO4J_USER: neo4j
+      NEO4J_PASSWORD: aiops_demo_password
+      DEMO_FIXTURES_PATH: /app/infra/demo/fixtures
+    entrypoint: ["sh", "/app/infra/demo/demo-entrypoint.sh"]
+    ports:
+      - "8100:8000"
+    volumes:
+      - ../../services/api-gateway:/app/services/api-gateway:ro
+      - ../../packages/shared-python:/app/packages/shared-python:ro
+      - ../../services/connectors:/app/services/connectors:ro
+      - ../../services/orchestrator:/app/services/orchestrator:ro
+      - ../../services/fine-tuning:/app/services/fine-tuning:ro
+      - ../../services/risk-classifier:/app/services/risk-classifier:ro
+      - ../../scripts/demo:/app/scripts/demo:ro
+      - ./fixtures:/app/infra/demo/fixtures:ro
+      - ./demo-entrypoint.sh:/app/infra/demo/demo-entrypoint.sh:ro
+
+volumes:
+  aiops-demo-postgres-data:
+  aiops-demo-redis-data:
+  aiops-demo-neo4j-data:

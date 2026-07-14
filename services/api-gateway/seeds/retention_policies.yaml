@@ -1,0 +1,36 @@
+policies:
+  - data_class: audit_log
+    retention_days: 2555
+    legal_basis: SOX 7-year retention requirement
+    framework_tags: [sox, soc2, eu_ai_act]
+    purge_strategy: archive
+  - data_class: llm_interactions
+    retention_days: 365
+    legal_basis: EU AI Act Art. 12 minimum 6 months; platform default 1 year
+    framework_tags: [eu_ai_act, gdpr]
+    purge_strategy: hard_delete
+  - data_class: phi
+    retention_days: 2190
+    legal_basis: HIPAA BAA minimum retention per contract
+    framework_tags: [hipaa]
+    purge_strategy: anonymize
+  - data_class: aml_records
+    retention_days: 1825
+    legal_basis: AML 5-year retention requirement
+    framework_tags: [aml_kyc]
+    purge_strategy: archive
+  - data_class: dsr_records
+    retention_days: 2555
+    legal_basis: GDPR accountability and SOX overlap
+    framework_tags: [gdpr, sox]
+    purge_strategy: archive
+  - data_class: compliance_cases
+    retention_days: 2555
+    legal_basis: Regulatory evidence retention
+    framework_tags: [gdpr, eu_ai_act, hipaa]
+    purge_strategy: archive
+  - data_class: whistleblower_reports
+    retention_days: 2555
+    legal_basis: EU Whistleblowing Directive evidence preservation
+    framework_tags: [sox]
+    purge_strategy: archive

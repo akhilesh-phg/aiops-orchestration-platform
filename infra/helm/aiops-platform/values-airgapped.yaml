@@ -1,0 +1,84 @@
+# Air-gapped deployment overrides (Phase 3 Enterprise)
+# No external network egress after initial image load
+
+global:
+  airGapped: true
+  imageRegistry: harbor.local/aiops
+  pullPolicy: IfNotPresent
+
+apiGateway:
+  replicaCount: 2
+  env:
+    API_ENV: production
+    OPA_ENABLED: "true"
+  resources:
+    requests:
+      cpu: 500m
+      memory: 512Mi
+
+orchestrator:
+  replicaCount: 2
+  llm:
+    provider: local
+    endpoint: http://vllm.aiops-llm.svc.cluster.local:8000
+    model: llama-3.1-70b
+
+vault:
+  ha:
+    enabled: true
+  seal:
+    type: shamir
+    shares: 5
+    threshold: 3
+  autoUnseal: false
+
+llm:
+  egress:
+    enabled: false
+  local:
+    enabled: true
+    gpu:
+      enabled: true
+      count: 1
+
+compliance:
+  residency:
+    deploymentMode: air_gapped
+    primaryRegion: local
+    llmEgressAllowed: false
+
+networkPolicy:
+  enabled: true
+  defaultDeny: true
+
+falco:
+  enabled: true
+  customRules: policies/falco/aiops-rules.yaml
+
+fips:
+  enabled: true
+  tlsProfile: fips-140-2
+
+ingress:
+  enabled: true
+  className: nginx
+  tls:
+    enabled: true
+    secretName: aiops-tls
+
+# Disable external SaaS dependencies
+connectors:
+  cloudLLM:
+    enabled: false
+  externalRegistry:
+    enabled: false
+
+monitoring:
+  prometheus:
+    enabled: true
+  grafana:
+    enabled: true
+
+harbor:
+  enabled: true
+  externalURL: https://harbor.local
